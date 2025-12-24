@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>نتيجة امتحان عملي البايو</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, Tahoma;
+  direction: rtl;
+  text-align: center;
+  min-height: 100vh;
+  background: linear-gradient(120deg, #43cea2, #185a9d);
+  background-size: 400% 400%;
+  animation: bgMove 10s ease infinite;
+}
+
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.container {
+  background: rgba(255,255,255,0.95);
+  width: 90%;
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.3);
+  animation: fadeIn 1.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  color: #185a9d;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 90%;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-bottom: 15px;
+}
+
+button {
+  background: #43cea2;
+  color: #fff;
+  border: none;
+  padding: 12px 25px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #2ebf91;
+  transform: scale(1.05);
+}
+
+#result {
+  margin-top: 20px;
+  font-size: 18px;
+  color: #222;
+  animation: fadeIn 0.6s;
+}
+
+.footer {
+  margin-top: 30px;
+  font-size: 13px;
+  color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>نتيجة امتحان عملي البايو</h1>
+
+  <input id="search" placeholder="اكتب اسمك">
+  <br>
+  <button onclick="search()">عرض النتيجة</button>
+
+  <div id="result"></div>
+
+  <div class="footer">كلية تكنولوجيا العلوم الصحيه – قسم المختبرات الطبيه</div>
+</div>
+
+<script>
+// رابط ملف CSV على GitHub (Raw)
+const sheetURL = "https://raw.githubusercontent.com/melafifi346-blip/bio-prac-blip/refs/heads/main/%D9%86%D8%AA%D9%8A%D8%AC%D9%87%20%D8%A8%D8%A7%D9%8A%D9%88%20%D8%B9%D9%85%D9%84%D9%89%20%20-%20Candidate%20Statistics.csv";
+
+// دالة لتطبيع الاسماء (عربي)
+function normalize(text) {
+  return text
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[^\u0600-\u06FF ]/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+async function search() {
+  const input = normalize(document.getElementById("search").value);
+  const result = document.getElementById("result");
+  result.innerHTML = "⏳ جاري البحث...";
+
+  try {
+    const response = await fetch(sheetURL);
+    if (!response.ok) throw new Error("فشل تحميل CSV");
+    const data = await response.text();
+    const rows = data.split("\n").slice(1);
+
+    let found = false;
+
+    rows.forEach(row => {
+      const cols = row.includes(";") ? row.split(";") : row.split(",");
+      const name = normalize(cols[0] || "");
+      const score = cols[1] || "";
+
+      if (name.includes(input) && input !== "") {
+        result.innerHTML = `
+          ✅ <br>
+          <strong>الاسم:</strong> ${cols[0]} <br>
+          <strong>النتيجة:</strong> ${score}
+        `;
+        found = true;
+      }
+    });
+
+    if (!found) {
+      result.innerHTML = "❌ الاسم غير موجود";
+    }
+  } catch (err) {
+    result.innerHTML = "⚠️ خطأ في تحميل البيانات";
+    console.error(err);
+  }
+}
+</script>
+
+</body>
+</html>
